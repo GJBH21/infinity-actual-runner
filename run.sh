@@ -2,26 +2,17 @@
 set -e
 
 APP_DIR="$PWD/actual_app"
-NODE_DIR="$PWD/node20"
 
-# 1. Descargar Node.js v20 LTS oficial para Linux ARM64 (musl/Alpine)
-if [ ! -d "$NODE_DIR" ]; then
-    echo "Descargando Node.js v20 para ARM64..."
-    apk add --no-cache curl tar python3 make g++ sqlite-dev
-    curl -fsSL https://unofficial-builds.nodejs.org/download/release/v20.18.1/node-v20.18.1-linux-arm64-musl.tar.xz -o node20.tar.xz
-    mkdir -p "$NODE_DIR"
-    tar -xJf node20.tar.xz -C "$NODE_DIR" --strip-components=1
-    rm node20.tar.xz
-fi
+# 1. Instalar herramientas y compiladores desde Alpine Linux
+apk add --no-cache git python3 make g++ sqlite-dev
 
-export PATH="$NODE_DIR/bin:$PATH"
-
-# 2. Clonar e instalar Actual Server usando Node 20
+# 2. Clonar e instalar Actual Server
 if [ ! -d "$APP_DIR" ]; then
     echo "Clonando Actual Budget..."
     git clone https://github.com/actualbudget/actual-server.git "$APP_DIR"
     cd "$APP_DIR"
-    npm install
+    # Instalar usando la librería SQLite del sistema
+    npm_config_sqlite=/usr npm install
 else
     cd "$APP_DIR"
 fi
